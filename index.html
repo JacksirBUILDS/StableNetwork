@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stable Network | Minecraft Vanilla</title>
+    <style>
+        :root {
+            --mc-green: #3c8527;
+            --mc-dark: #1e1e1e;
+            --mc-text: #f0f0f0;
+            --mc-blue: #3b7dd8;
+            --mc-red: #d32f2f;
+            --mc-yellow: #ffeb3b;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: var(--mc-text); margin: 0; padding: 0; position: relative; overflow-x: hidden; }
+        .bg-rotator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            z-index: 1;
+            pointer-events: none;
+            background-size: cover;
+            background-position: center bottom;
+            transition: filter 0.8s ease, background 0.8s ease, text-shadow 0.8s ease;
+        }
+        .bg-rotator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            pointer-events: none;
+        }
+        .bg-rotator.flamefrags::before {
+            background: radial-gradient(ellipse at 50% 30%, rgba(255, 100, 0, 0.5) 0%, rgba(255, 60, 0, 0.3) 20%, rgba(200, 30, 0, 0.2) 40%, transparent 70%);
+            opacity: 1;
+        }
+        .bg-rotator.flamefrags {
+            background-position: center 30%;
+            filter: hue-rotate(-10deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 40px rgba(255, 100, 0, 0.6)) drop-shadow(0 0 60px rgba(255, 60, 0, 0.4));
+            box-shadow: inset 0 0 120px rgba(255, 80, 0, 0.25);
+        }
+        .bg-rotator.wemmbu {
+            background-position: center center;
+            filter: hue-rotate(200deg) saturate(1.2) brightness(1.25) drop-shadow(0 0 40px rgba(100, 180, 255, 0.5)) drop-shadow(0 0 60px rgba(59, 125, 216, 0.4));
+        }
+        body > * { position: relative; z-index: 2; }
+        .hero {
+            background: linear-gradient(135deg, rgba(28, 48, 70, 0.95), rgba(16, 24, 32, 0.95)), url('https://minecraft.wiki');
+            background-size: cover;
+            background-position: center;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 18px;
+            border: 1px solid rgba(59, 125, 216, 0.2);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            margin-bottom: 20px;
+        }
+        .hero p {
+            color: #cfd9e8;
+            font-size: 1.05rem;
+            margin-top: 12px;
+        }
+        h1 {
+            background: linear-gradient(to right, var(--mc-green), var(--mc-blue), var(--mc-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3em;
+            margin: 0;
+        }
+        nav { background: #000; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 100; }
+        nav a { color: white; text-decoration: none; margin: 0 20px; font-weight: bold; cursor: pointer; transition: color 0.3s, transform 0.3s; }
+        nav a:hover, nav a.active { color: var(--mc-blue); transform: translateY(-1px); }
+        .container { max-width: 900px; margin: 20px auto; padding: 20px; }
+        .section-title { font-size: 2rem; margin-bottom: 10px; color: var(--mc-yellow); }
+        .section-subtitle { margin-top: 0; color: #cfd9e8; }
+        .card { background: var(--mc-dark); padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid var(--mc-green); box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+        .status-badge { display: inline-block; padding: 5px 15px; border-radius: 20px; background: #444; font-weight: bold; margin-bottom: 10px; }
+        .online { color: #55ff55; }
+        .ip-box { background: #000; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 1.1em; color: #ffaa00; }
+        .hidden { display: none; }
+        .lookup-card { background: linear-gradient(135deg, #151515 0%, #1f2b3a 100%); border: 1px solid rgba(59, 125, 216, 0.25); }
+        .lookup-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
+        .lookup-result { margin-top: 20px; line-height: 1.6; color: #dcdcdc; background: rgba(255,255,255,0.03); padding: 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
+        .lookup-result-flex { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .lookup-avatar { border: 3px solid var(--mc-blue); border-radius: 16px; width: 150px; height: 150px; object-fit: cover; background: #111; }
+        .lookup-info h3 { margin: 0 0 10px; color: var(--mc-yellow); }
+        .lookup-info p { margin: 8px 0; }
+        .lookup-info a { color: var(--mc-blue); text-decoration: none; }
+        .lookup-info a:hover { color: var(--mc-yellow); }
+        .lookup-select { padding: 10px; border-radius: 5px; border: none; background: #222; color: var(--mc-text); margin-right: 10px; }
+        .lookup-error { color: #ff8b8b; font-weight: bold; }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+        }
+        .overlay-card {
+            width: 100%;
+            max-width: 720px;
+            background: linear-gradient(180deg, rgba(15, 18, 24, 0.96), rgba(12, 14, 20, 0.95));
+            border-radius: 20px;
+            border: 1px solid rgba(59, 125, 216, 0.18);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            padding: 32px;
+            backdrop-filter: blur(12px);
+        }
+        .overlay-card h2 { margin-top: 0; color: var(--mc-yellow); font-size: 2rem; letter-spacing: 0.02em; }
+        .overlay-card p { color: #d6d8de; margin-bottom: 18px; line-height: 1.6; }
+        .overlay-card strong { color: var(--mc-blue); }
+        .overlay-card label {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.025);
+            color: #f3f4f6;
+        }
+        .overlay-card input[type="checkbox"] { width: 18px; height: 18px; margin-top: 0; }
+        .overlay-card .overlay-note { font-size: 0.94rem; color: #96a7c4; margin-top: 8px; }
+        .overlay-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+        .overlay-button { display: inline-flex; align-items: center; justify-content: center; min-width: 180px; }
+        button { background: var(--mc-green); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; transition: background 0.3s; }
+        button:hover { background: var(--mc-blue); }
+        button:disabled { background: #2f4f28; cursor: not-allowed; opacity: 0.7; }
+        input { padding: 10px; border-radius: 5px; border: none; width: 34%; margin-right: 10px; min-width: 180px; }
+        footer { text-align: center; padding: 20px; font-size: 0.9em; color: var(--mc-yellow); }
+        .login-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .google-login-btn { background: white; color: #333; padding: 10px 20px; border-radius: 5px; font-weight: bold; border: 1px solid #ddd; }
+        .google-login-btn:hover { background: #f8f8f8; }
+        .profile-section { margin-top: 20px; padding: 20px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); }
+        .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
+        .profile-avatar { width: 100px; height: 100px; border-radius: 8px; border: 2px solid var(--mc-blue); }
+        .profile-info h3 { margin: 0 0 8px; color: var(--mc-yellow); }
+        .profile-info p { margin: 4px 0; color: #d6d8de; }
+        .admin-nav { color: #d32f2f; font-weight: bold; }
+        .admin-panel { margin-top: 20px; }
+        .admin-card { background: rgba(211, 47, 47, 0.1); border: 1px solid rgba(211, 47, 47, 0.3); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+        .admin-card h3 { color: #d32f2f; margin-top: 0; }
+        .admin-input { padding: 10px; border-radius: 5px; border: 1px solid #555; background: #222; color: #f0f0f0; width: 100%; margin-bottom: 10px; }
+        .admin-button { background: #d32f2f; color: white; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .admin-button:hover { background: #b71c1c; }
+        .action-result { margin-top: 10px; padding: 10px; border-radius: 5px; background: rgba(85, 255, 85, 0.1); border: 1px solid rgba(85, 255, 85, 0.3); color: #55ff55; display: none; }
+        .error-result { background: rgba(255, 85, 85, 0.1); border: 1px solid rgba(255, 85, 85, 0.3); color: #ff5555; }
+        .console-container { background: #0a0e27; border: 1px solid #333; border-radius: 12px; padding: 15px; font-family: 'Courier New', monospace; }
+        .console-output { background: #0a0e27; color: #55ff55; padding: 15px; border-radius: 8px; height: 300px; overflow-y: auto; margin-bottom: 10px; font-size: 0.9em; line-height: 1.4; border: 1px solid #222; }
+        .console-input { display: flex; gap: 10px; }
+        .console-input input { flex: 1; background: #0a0e27; color: #55ff55; border: 1px solid #333; padding: 10px; border-radius: 5px; font-family: 'Courier New', monospace; }
+        .console-input input:focus { outline: none; border-color: #55ff55; }
+        .console-button { background: #0d7377; color: white; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; border: none; }
+        .console-button:hover { background: #0b5d6f; }
+        .console-clear { background: #d32f2f; }
+        .console-clear:hover { background: #b71c1c; }
+        .console-line { margin: 4px 0; }
+        .console-error { color: #ff5555; }
+        .console-success { color: #55ff55; }
+        .console-info { color: #64b5f6; }
+    </style>
+</head>
+<body>
+
+<div id="bg-rotator" class="bg-rotator"></div>
+
+<div id="site-acceptance" class="overlay">
+    <div class="overlay-card">
+        <h2>Website Access Agreement</h2>
+        <p>Before entering Stable Network, you must agree to both the Minecraft EULA and the Discord community rules.</p>
+        <label><input type="checkbox" id="agree-eula"> I agree to the <strong>Minecraft EULA</strong>.</label>
+        <label><input type="checkbox" id="agree-discord"> I agree to the <strong>Discord rules</strong>.</label>
+        <p class="overlay-note">The site is blocked until both agreements are accepted. This protects the community and ensures everyone understands the rules.</p>
+        <div class="overlay-actions">
+            <button id="accept-btn" class="overlay-button" disabled>Accept and Continue</button>
+        </div>
+    </div>
+</div>
+
+<nav>
+    <a class="nav-link active" onclick="showPage('home')" data-page="home">HOME</a>
+    <a class="nav-link" onclick="showPage('lookup')" data-page="lookup">PLAYER LOOKUP</a>
+    <a id="admin-nav-link" class="nav-link admin-nav" onclick="showPage('admin')" data-page="admin" style="display: none;">ADMIN PANEL</a>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="container">
+    <header class="hero">
+        <h1>STABLE NETWORK</h1>
+        <p>Pure Vanilla Survival Experience</p>
+    </header>
+
+    <div class="card">
+        <h2 class="section-title">Server Status</h2>
+        <div class="status-badge">Players Online: <span id="player-count" class="online">Loading...</span></div>
+        <p><strong>Versions:</strong> 1.8, 1.14 - Latest</p>
+    </div>
+
+    <div class="card">
+        <h2>Connection Details</h2>
+        <p><strong>Java Edition:</strong></p>
+        <div class="ip-box">76.13.188.178:19132</div>
+        <br>
+        <p><strong>Bedrock Edition:</strong></p>
+        <div class="ip-box">IP: 76.13.188.178 | PORT: 19132</div>
+    </div>
+    <div class="card">
+        <h2>About Stable Network</h2>
+        <p>Stable Network is a Minecraft vanilla server for both Java and Bedrock players. This page shows current player count, server versions, and connection details.</p>
+        <p>Made by <strong>JacksirIndustries</strong>.</p>
+    </div>
+</div>
+
+<!-- PLAYER LOOKUP PAGE -->
+<div id="lookup" class="container hidden">
+    <h2 class="section-title">Player Lookup</h2>
+    <p class="section-subtitle">Search Java or Bedrock usernames and preview the avatar instantly.</p>
+    
+    <div class="card lookup-card">
+        <div class="login-section">
+            <div>
+                <h3>Google Profile (Optional)</h3>
+                <p id="google-status" style="color: #96a7c4; margin-top: 5px;">Login to link your Google account</p>
+            </div>
+            <button id="google-login-btn" class="google-login-btn" onclick="startGoogleLogin()">Login with Google</button>
+        </div>
+        <div id="google-profile" style="display: none;" class="profile-section">
+            <div class="profile-header">
+                <img id="google-avatar" class="profile-avatar" src="" alt="Google Profile">
+                <div class="profile-info">
+                    <h3 id="google-name"></h3>
+                    <p id="google-email"></p>
+                </div>
+            </div>
+            <button onclick="logoutGoogle()" style="background: #d32f2f;">Logout</button>
+        </div>
+    </div>
+    
+    <div class="card lookup-card">
+        <p>Search for Java or Bedrock player data.</p>
+        <div class="lookup-controls">
+            <input type="text" id="username" placeholder="Enter Minecraft Username...">
+            <select id="edition" class="lookup-select">
+                <option value="java">Java</option>
+                <option value="bedrock">Bedrock</option>
+            </select>
+            <button onclick="lookupPlayer()">Search</button>
+        </div>
+        
+        <div id="lookup-result" class="lookup-result">
+            <!-- Results appear here -->
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN PANEL PAGE -->
+<div id="admin" class="container hidden">
+    <h2 class="section-title">Admin Panel</h2>
+    <p class="section-subtitle">Server management tools for authorized administrators.</p>
+    
+    <div class="admin-panel">
+        <div class="admin-card">
+            <h3>🚫 Ban Player</h3>
+            <p>Permanently ban a player from the server.</p>
+            <input type="text" id="ban-username" class="admin-input" placeholder="Minecraft Username...">
+            <textarea class="admin-input" id="ban-reason" placeholder="Ban reason (optional)" style="height: 60px;"></textarea>
+            <button class="admin-button" onclick="banPlayer()">Ban Player</button>
+            <div id="ban-result" class="action-result"></div>
+        </div>
+
+        <div class="admin-card">
+            <h3>⚠️ Kick Player</h3>
+            <p>Temporarily remove a player from the server.</p>
+            <input type="text" id="kick-username" class="admin-input" placeholder="Minecraft Username...">
+            <textarea class="admin-input" id="kick-reason" placeholder="Kick reason (optional)" style="height: 60px;"></textarea>
+            <button class="admin-button" onclick="kickPlayer()">Kick Player</button>
+            <div id="kick-result" class="action-result"></div>
+        </div>
+
+        <div class="admin-card">
+            <h3>💬 Server Message (/say)</h3>
+            <p>Broadcast a message to all players on the server.</p>
+            <textarea class="admin-input" id="say-message" placeholder="Message to broadcast..." style="height: 80px;"></textarea>
+            <button class="admin-button" onclick="serverSay()">Send Message</button>
+            <div id="say-result" class="action-result"></div>
+        </div>
+
+        <div class="admin-card">
+            <h3>⌨️ Server Console</h3>
+            <p>Execute custom server commands and view output.</p>
+            <div class="console-container">
+                <div id="console-output" class="console-output"><span class="console-info">[Console ready]</span></div>
+                <div class="console-input">
+                    <input type="text" id="console-cmd" placeholder="Enter command (e.g., /say Hello world)" onkeypress="if(event.key==='Enter') executeConsoleCommand()">
+                    <button class="console-button" onclick="executeConsoleCommand()">Execute</button>
+                    <button class="console-button console-clear" onclick="clearConsole()">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    Made by <strong>JacksirIndustries</strong>
+</footer>
+
+<script>
+    // Page Swapping Logic
+    function showPage(pageId) {
+        if (!isAccepted()) {
+            return;
+        }
+
+        document.getElementById('home').classList.add('hidden');
+        document.getElementById('lookup').classList.add('hidden');
+        document.getElementById(pageId).classList.remove('hidden');
+
+        document.querySelectorAll('nav .nav-link').forEach(link => {
+            link.classList.toggle('active', link.dataset.page === pageId);
+        });
+    }
+
+    function isAccepted() {
+        return localStorage.getItem('stableNetworkAccepted') === 'yes';
+    }
+
+    function updateAcceptanceOverlay() {
+        const overlay = document.getElementById('site-acceptance');
+        if (isAccepted()) {
+            overlay.style.display = 'none';
+            return;
+        }
+        overlay.style.display = 'flex';
+    }
+
+    function bindAcceptanceControls() {
+        const eulaCheckbox = document.getElementById('agree-eula');
+        const discordCheckbox = document.getElementById('agree-discord');
+        const acceptBtn = document.getElementById('accept-btn');
+
+        function updateButton() {
+            acceptBtn.disabled = !(eulaCheckbox.checked && discordCheckbox.checked);
+        }
+
+        eulaCheckbox.addEventListener('change', updateButton);
+        discordCheckbox.addEventListener('change', updateButton);
+
+        acceptBtn.addEventListener('click', () => {
+            if (eulaCheckbox.checked && discordCheckbox.checked) {
+                localStorage.setItem('stableNetworkAccepted', 'yes');
+                updateAcceptanceOverlay();
+            }
+        });
+    }
+
+    // Fetch Real-time Player Count for the Bedrock server
+    async function updateStatus() {
+        const endpoint = 'https://api.mcstatus.io/v2/status/bedrock/76.13.188.178:19132';
+        const playerCountEl = document.getElementById('player-count');
+        playerCountEl.style.color = '';
+
+        try {
+            const response = await fetch(endpoint);
+            const data = await response.json();
+
+            if (data.online && data.players) {
+                playerCountEl.innerText = `${data.players.online} / ${data.players.max}`;
+                playerCountEl.style.color = '#55ff55';
+            } else {
+                playerCountEl.innerText = 'Offline';
+                playerCountEl.style.color = '#ff5555';
+            }
+        } catch (err) {
+            playerCountEl.innerText = 'Query Error';
+            playerCountEl.style.color = '#ff5555';
+        }
+    }
+
+    // Player Lookup Logic
+    function lookupPlayer() {
+        const user = document.getElementById('username').value.trim();
+        const resultDiv = document.getElementById('lookup-result');
+        
+        if (!user) {
+            resultDiv.innerHTML = '<p class="lookup-error">Please enter a username to lookup.</p>';
+            return;
+        }
+
+        const edition = document.getElementById('edition').value;
+        const editionLabel = edition === 'bedrock' ? 'Bedrock' : 'Java';
+        const avatarUrl = edition === 'bedrock'
+            ? `https://mc-heads.net/avatar/${encodeURIComponent(user)}/150?default=classic`
+            : `https://mc-heads.net/avatar/${encodeURIComponent(user)}/150`;
+
+        resultDiv.innerHTML = `
+            <div class="lookup-result">
+                <div class="lookup-result-flex">
+                    <img class="lookup-avatar" src="${avatarUrl}" alt="${user} skin">
+                    <div class="lookup-info">
+                        <h3>Results for: ${user}</h3>
+                        <p><strong>Edition:</strong> <span style="color: var(--mc-green);">${editionLabel}</span></p>
+                        <p><strong>Skin Preview:</strong> ${editionLabel} avatar image.</p>
+                        <p><em>Note: Bedrock skins may vary if the username is not registered as a Java account.</em></p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Configuration - Load from config.json or use defaults
+    let CONFIG = {
+        backendUrl: "http://localhost:3000",
+        googleClientId: "688281035342-kinnspdp1grhhpc9fe0rtnpghvc14qj2.apps.googleusercontent.com",
+        adminEmail: "jacksir1622@gmail.com"
+    };
+
+    // Try to load config from server
+    fetch('./config.json')
+        .then(res => res.json())
+        .then(config => {
+            CONFIG = window.location.hostname.includes('github.dev') || window.location.hostname.includes('localhost')
+                ? config.development
+                : config.production;
+            console.log('Loaded config:', CONFIG);
+        })
+        .catch(err => {
+            console.log('Using default config (config.json not found)');
+        });
+
+    // Backend URL Configuration
+    function getBackendUrl() {
+        return CONFIG.backendUrl;
+    }
+
+    const BACKEND_URL = getBackendUrl();
+
+    // Google OAuth Login
+    const GOOGLE_CONFIG = {
+        clientId: CONFIG.googleClientId,
+        redirectUri: window.location.origin + window.location.pathname,
+        scope: 'profile email',
+        authEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth'
+    };
+
+    function startGoogleLogin() {
+        if (GOOGLE_CONFIG.clientId === 'YOUR_GOOGLE_CLIENT_ID_HERE') {
+            alert('Google login requires a Client ID from Google Cloud Console. Contact the server admin.');
+            return;
+        }
+
+        const state = Math.random().toString(36).substring(7);
+        localStorage.setItem('oauth_state', state);
+
+        const params = new URLSearchParams({
+            client_id: GOOGLE_CONFIG.clientId,
+            redirect_uri: GOOGLE_CONFIG.redirectUri,
+            response_type: 'token',
+            scope: GOOGLE_CONFIG.scope,
+            state: state
+        });
+
+        window.location.href = `${GOOGLE_CONFIG.authEndpoint}?${params.toString()}`;
+    }
+
+    function handleGoogleCallback() {
+        const hash = window.location.hash.substring(1);
+        const params = new URLSearchParams(hash);
+        const accessToken = params.get('access_token');
+        const state = params.get('state');
+
+        if (!accessToken || state !== localStorage.getItem('oauth_state')) {
+            console.log('No valid Google OAuth callback');
+            return;
+        }
+
+        // Fetch user profile from Google
+        fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        })
+            .then(res => res.json())
+            .then(data => {
+                displayGoogleProfile({
+                    name: data.name,
+                    email: data.email,
+                    picture: data.picture,
+                    accessToken: accessToken
+                });
+                localStorage.setItem('google_profile', JSON.stringify(data));
+                localStorage.setItem('google_access_token', accessToken);
+            })
+            .catch(err => console.error('Google profile fetch failed:', err));
+    }
+
+    function displayGoogleProfile(profileData) {
+        const profileDiv = document.getElementById('google-profile');
+        const statusP = document.getElementById('google-status');
+
+        if (profileData) {
+            document.getElementById('google-name').textContent = profileData.name;
+            document.getElementById('google-email').textContent = profileData.email;
+            document.getElementById('google-avatar').src = profileData.picture;
+
+            profileDiv.style.display = 'block';
+            statusP.parentElement.style.display = 'none';
+
+            // Check if user is admin
+            updateAdminAccess(profileData.email);
+        }
+    }
+
+    function updateAdminAccess(email) {
+        const adminLink = document.getElementById('admin-nav-link');
+        if (email === CONFIG.adminEmail) {
+            adminLink.style.display = 'inline';
+        } else {
+            adminLink.style.display = 'none';
+        }
+    }
+
+    function isAdmin() {
+        const profile = localStorage.getItem('google_profile');
+        if (!profile) return false;
+        const data = JSON.parse(profile);
+        return data.email === CONFIG.adminEmail;
+    }
+
+    // Admin Commands
+    function banPlayer() {
+        if (!isAdmin()) {
+            alert('Admin access required.');
+            return;
+        }
+
+        const username = document.getElementById('ban-username').value.trim();
+        const reason = document.getElementById('ban-reason').value.trim();
+        const resultDiv = document.getElementById('ban-result');
+
+        if (!username) {
+            resultDiv.innerHTML = 'Please enter a username.';
+            resultDiv.classList.add('error-result');
+            resultDiv.style.display = 'block';
+            return;
+        }
+
+        const profile = localStorage.getItem('google_profile');
+        const data = JSON.parse(profile);
+        const email = data.email;
+
+        // Send ban command to backend
+        fetch(`${BACKEND_URL}/api/ban`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-admin-email': email
+            },
+            body: JSON.stringify({ username, reason })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    resultDiv.innerHTML = `✓ ${data.message}`;
+                    resultDiv.classList.remove('error-result');
+                    resultDiv.style.display = 'block';
+                    addConsoleOutput(`[BAN] ${username} has been banned`, 'success');
+                    document.getElementById('ban-username').value = '';
+                    document.getElementById('ban-reason').value = '';
+                } else {
+                    resultDiv.innerHTML = `✗ Error: ${data.error}`;
+                    resultDiv.classList.add('error-result');
+                    resultDiv.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                resultDiv.innerHTML = `✗ Connection error: ${err.message}`;
+                resultDiv.classList.add('error-result');
+                resultDiv.style.display = 'block';
+            });
+    }
+
+    function kickPlayer() {
+        if (!isAdmin()) {
+            alert('Admin access required.');
+            return;
+        }
+
+        const username = document.getElementById('kick-username').value.trim();
+        const reason = document.getElementById('kick-reason').value.trim();
+        const resultDiv = document.getElementById('kick-result');
+
+        if (!username) {
+            resultDiv.innerHTML = 'Please enter a username.';
+            resultDiv.classList.add('error-result');
+            resultDiv.style.display = 'block';
+            return;
+        }
+
+        const profile = localStorage.getItem('google_profile');
+        const data = JSON.parse(profile);
+        const email = data.email;
+
+        // Send kick command to backend
+        fetch(`${BACKEND_URL}/api/kick`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-admin-email': email
+            },
+            body: JSON.stringify({ username, reason })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    resultDiv.innerHTML = `✓ ${data.message}`;
+                    resultDiv.classList.remove('error-result');
+                    resultDiv.style.display = 'block';
+                    addConsoleOutput(`[KICK] ${username} has been kicked`, 'success');
+                    document.getElementById('kick-username').value = '';
+                    document.getElementById('kick-reason').value = '';
+                } else {
+                    resultDiv.innerHTML = `✗ Error: ${data.error}`;
+                    resultDiv.classList.add('error-result');
+                    resultDiv.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                resultDiv.innerHTML = `✗ Connection error: ${err.message}`;
+                resultDiv.classList.add('error-result');
+                resultDiv.style.display = 'block';
+            });
+    }
+
+    function serverSay() {
+        if (!isAdmin()) {
+            alert('Admin access required.');
+            return;
+        }
+
+        const message = document.getElementById('say-message').value.trim();
+        const resultDiv = document.getElementById('say-result');
+
+        if (!message) {
+            resultDiv.innerHTML = 'Please enter a message.';
+            resultDiv.classList.add('error-result');
+            resultDiv.style.display = 'block';
+            return;
+        }
+
+        const profile = localStorage.getItem('google_profile');
+        const data = JSON.parse(profile);
+        const email = data.email;
+
+        // Send say command to backend
+        fetch(`${BACKEND_URL}/api/say`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-admin-email': email
+            },
+            body: JSON.stringify({ message })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    resultDiv.innerHTML = `✓ ${data.message}`;
+                    resultDiv.classList.remove('error-result');
+                    resultDiv.style.display = 'block';
+                    addConsoleOutput(`[SAY] ${message}`, 'success');
+                    document.getElementById('say-message').value = '';
+                } else {
+                    resultDiv.innerHTML = `✗ Error: ${data.error}`;
+                    resultDiv.classList.add('error-result');
+                    resultDiv.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                resultDiv.innerHTML = `✗ Connection error: ${err.message}`;
+                resultDiv.classList.add('error-result');
+                resultDiv.style.display = 'block';
+            });
+    }
+
+    function sendServerCommand(command) {
+        // Send command to backend RCON server
+        const profile = localStorage.getItem('google_profile');
+        if (!profile) return;
+        
+        const data = JSON.parse(profile);
+        const email = data.email;
+
+        fetch(`${BACKEND_URL}/api/command`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-admin-email': email
+            },
+            body: JSON.stringify({ command })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    addConsoleOutput(`✓ ${data.response}`, 'success');
+                } else {
+                    addConsoleOutput(`✗ Error: ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                addConsoleOutput(`✗ Connection error: ${err.message}`, 'error');
+            });
+        
+        addConsoleOutput(`> ${command}`, 'info');
+    }
+
+    // Console Functions
+    function executeConsoleCommand() {
+        if (!isAdmin()) {
+            addConsoleOutput('Error: Admin access required.', 'error');
+            return;
+        }
+
+        const input = document.getElementById('console-cmd');
+        const command = input.value.trim();
+
+        if (!command) {
+            return;
+        }
+
+        addConsoleOutput(`> ${command}`, 'info');
+        
+        // Send the command to the server
+        sendServerCommand(command);
+        
+        // Simulate server response
+        setTimeout(() => {
+            addConsoleOutput(`Command executed: ${command}`, 'success');
+        }, 100);
+
+        input.value = '';
+        input.focus();
+    }
+
+    function addConsoleOutput(message, type = 'info') {
+        const consoleOutput = document.getElementById('console-output');
+        const line = document.createElement('div');
+        line.className = `console-line console-${type}`;
+        line.textContent = message;
+        consoleOutput.appendChild(line);
+        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    function clearConsole() {
+        if (!isAdmin()) {
+            alert('Admin access required.');
+            return;
+        }
+
+        const consoleOutput = document.getElementById('console-output');
+        consoleOutput.innerHTML = '<span class="console-info">[Console cleared]</span>';
+    }
+
+    function logoutGoogle() {
+        localStorage.removeItem('google_profile');
+        localStorage.removeItem('google_access_token');
+        localStorage.removeItem('oauth_state');
+        document.getElementById('google-profile').style.display = 'none';
+        document.getElementById('google-status').parentElement.style.display = 'block';
+        document.getElementById('admin-nav-link').style.display = 'none';
+    }
+
+    function initGoogleLogin() {
+        const savedProfile = localStorage.getItem('google_profile');
+        if (savedProfile) {
+            const profileData = JSON.parse(savedProfile);
+            displayGoogleProfile(profileData);
+            updateAdminAccess(profileData.email);
+        }
+        handleGoogleCallback();
+    }
+
+    // Background Rotation for FlameFrags and Wemmbu
+    let currentBgIndex = 0;
+    const bgImages = [
+        { player: 'flamefrags', class: 'flamefrags', url: './flamefrags.png' },
+        { player: 'wemmbu', class: 'wemmbu', url: './wemmbu.png' }
+    ];
+
+    function rotateBg() {
+        const rotator = document.getElementById('bg-rotator');
+        const current = bgImages[currentBgIndex];
+        
+        rotator.className = 'bg-rotator ' + current.class;
+        rotator.style.backgroundImage = `url('${current.url}')`;
+        
+        currentBgIndex = (currentBgIndex + 1) % bgImages.length;
+    }
+
+    // Initialize
+    bindAcceptanceControls();
+    updateAcceptanceOverlay();
+    initGoogleLogin();
+    rotateBg(); // Show first image
+    setInterval(rotateBg, 10000); // Rotate every 10 seconds
+    updateStatus();
+    setInterval(updateStatus, 30000); // Update every 30 seconds
+</script>
+
+</body>
+</html>

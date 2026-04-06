@@ -1,0 +1,17 @@
+{
+  "name": "stable-network-backend",
+  "version": "1.0.0",
+  "description": "Cloudflare Workers backend for Minecraft Stable Network admin panel",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "wrangler dev --test"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

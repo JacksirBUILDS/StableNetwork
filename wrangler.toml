@@ -1,0 +1,27 @@
+name = "stable-network-backend"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Environment variables (set these in Cloudflare dashboard)
+[vars]
+ADMIN_EMAIL = "your-admin-email@domain.com"
+RCON_HOST = "your-minecraft-server-ip"
+RCON_PORT = "25575"
+RCON_PASSWORD = "your-rcon-password"
+
+# Optional: If you want to use a VPS-based RCON proxy
+# RCON_PROXY_URL = "https://your-vps-domain.com/rcon"
+# RCON_PROXY_TOKEN = "your-secure-token"
+
+# Routes for API endpoints
+[[routes]]
+pattern = "api.yourdomain.com/api/*"
+zone_name = "yourdomain.com"
+
+# CORS configuration
+[cors]
+origins = ["https://yourdomain.com", "https://your-pages-site.pages.dev"]
+methods = ["GET", "POST", "OPTIONS"]
+allowed_headers = ["Content-Type", "x-admin-email"]
+max_age = 86400

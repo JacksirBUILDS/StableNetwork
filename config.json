@@ -1,0 +1,27 @@
+{
+  "production": {
+    "backendUrl": "https://your-vps-domain.com",
+    "googleClientId": "your-google-oauth-client-id",
+    "adminEmail": "admin@yourdomain.com",
+    "rcon": {
+      "host": "your-minecraft-server-ip",
+      "port": 25575,
+      "password": "your-rcon-password"
+    }
+  },
+  "development": {
+    "backendUrl": "http://localhost:3000",
+    "googleClientId": "688281035342-kinnspdp1grhhpc9fe0rtnpghvc14qj2.apps.googleusercontent.com",
+    "adminEmail": "jacksir1622@gmail.com",
+    "rcon": {
+      "host": "76.13.188.178",
+      "port": 19132,
+      "password": "67263192"
+    }
+  },
+  "cloudflare": {
+    "backendUrl": "https://api.yourdomain.com",
+    "googleClientId": "your-google-oauth-client-id",
+    "adminEmail": "your-admin-email@domain.com",
+    "platform": "cloudflare-workers"
+  }
