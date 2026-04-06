@@ -210,6 +210,138 @@
         .social-link.discord:hover { background: rgba(88, 101, 242, 0.15); }
         .social-link.youtube { color: #FF0000; }
         .social-link.youtube:hover { background: rgba(255, 0, 0, 0.1); }
+        .shorts-sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100vh;
+            z-index: 10;
+            background: transparent;
+            padding: 20px;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+        .shorts-sidebar.hidden {
+            display: none;
+        }
+        .shorts-sidebar h3 {
+            color: var(--mc-yellow);
+            margin: 0 0 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.8);
+        }
+        .shorts-iframe {
+            width: 100%;
+            height: 400px;
+            border-radius: 20px;
+            border: 2px solid var(--mc-blue);
+            background: #111;
+            box-shadow: 0 4px 20px rgba(59,125,216,0.4);
+        }
+
+        .shorts-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(18, 18, 18, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            z-index: 2;
+            backdrop-filter: blur(8px);
+            animation: pulse-glow 2s infinite;
+        }
+
+        .shorts-overlay.hidden {
+            display: none;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(255, 235, 59, 0.3), inset 0 0 20px rgba(255, 235, 59, 0.1);
+            }
+            50% { 
+                box-shadow: 0 0 40px rgba(255, 235, 59, 0.6), inset 0 0 40px rgba(255, 235, 59, 0.2);
+            }
+        }
+
+        .coming-soon-text {
+            color: var(--mc-yellow);
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(255, 235, 59, 0.9);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .coming-soon-subtext {
+            color: #cfd9e8;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .watch-now-btn {
+            background: linear-gradient(135deg, var(--mc-green), var(--mc-blue));
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(60, 133, 39, 0.4);
+        }
+
+        .watch-now-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(60, 133, 39, 0.6);
+        }
+        .shorts-toggle {
+            background: var(--mc-green);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            align-self: center;
+            transition: background 0.3s;
+        }
+        .shorts-toggle:hover {
+            background: var(--mc-blue);
+        }
+        @media (max-width: 1200px) {
+            .shorts-sidebar {
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+            .shorts-sidebar.open {
+                transform: translateX(0);
+            }
+        }
+        @media (max-width: 768px) {
+            .shorts-sidebar {
+                width: 320px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -260,6 +392,20 @@
         <h2>About Stable Network</h2>
         <p>Stable Network is a Minecraft vanilla server for both Java and Bedrock players. This page shows current player count, server versions, and connection details.</p>
         <p>Made by <strong>JacksirIndustries</strong>.</p>
+    </div>
+    
+    <!-- YouTube Shorts Sidebar -->
+    <div id="shorts-sidebar" class="shorts-sidebar">
+        <h3>🔥 Shorts Coming Soon</h3>
+        <div style="position: relative;">
+            <iframe id="shorts-iframe" class="shorts-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <div id="shorts-overlay" class="shorts-overlay">
+                <div class="coming-soon-text">COMING SOON</div>
+                <div class="coming-soon-subtext">More epic shorts videos dropping soon!</div>
+                <button id="watch-now-btn" class="watch-now-btn">Watch Now</button>
+            </div>
+        </div>
+        <button id="shorts-toggle" class="shorts-toggle">Hide Shorts</button>
     </div>
 </div>
 
@@ -359,6 +505,11 @@
         <a href="https://www.youtube.com/@Jacksir1" target="_blank" class="social-link youtube">▶️ Jacksir</a>
         <a href="https://www.youtube.com/channel/UC4Kc-O1OlH8PUDSSbn_M10g" target="_blank" class="social-link youtube">▶️ Freeman</a>
         <a href="https://www.youtube.com/@WubboxTechnologiesOffical" target="_blank" class="social-link youtube">▶️ TheTickleMonsterYT</a>
+    </div>
+    <br>
+    <div style="margin-top: 15px; font-size: 0.85em; color: var(--mc-text);">
+      Copyrighted by JSI<br>
+      Discord: <a href="https://discord.gg/WsQmfZ2sr2" style="color: #5865F2; text-decoration: none;" target="_blank">https://discord.gg/WsQmfZ2sr2</a>
     </div>
 </footer>
 
@@ -834,7 +985,86 @@
         handleGoogleCallback();
     }
 
-    // Background Rotation for FlameFrags and Wemmbu
+// YouTube Shorts Rotator
+    const shortsVideos = [
+        'o9RY9KlNCHo',
+        'kU96rfw2_Co',
+        'WR7Va_WO5ew',
+        '5yGgZP9V3rc',
+        'y-y9yO0q1X4',
+        '-PbhxG-WNrU'
+    ];
+    let currentShortIndex = 0;
+    let shortsInterval;
+
+    function loadShorts() {
+        const iframe = document.getElementById('shorts-iframe');
+        const videoId = shortsVideos[currentShortIndex];
+        iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&modestbranding=1&rel=0&iv_load_policy=3`;
+        currentShortIndex = (currentShortIndex + 1) % shortsVideos.length;
+    }
+
+    function startShortsRotation() {
+        loadShorts();
+        shortsInterval = setInterval(loadShorts, 5000);
+    }
+
+    function stopShortsRotation() {
+        if (shortsInterval) {
+            clearInterval(shortsInterval);
+            shortsInterval = null;
+        }
+        document.getElementById('shorts-iframe').src = '';
+    }
+
+    function toggleOverlay() {
+        const overlay = document.getElementById('shorts-overlay');
+        const watchBtn = document.getElementById('watch-now-btn');
+        const toggleBtn = document.getElementById('shorts-toggle');
+        overlay.classList.toggle('hidden');
+        if (overlay.classList.contains('hidden')) {
+            watchBtn.textContent = 'Show Coming Soon';
+            startShortsRotation();
+            toggleBtn.textContent = 'Hide Shorts';
+        } else {
+            watchBtn.textContent = 'Watch Now';
+            stopShortsRotation();
+            toggleBtn.textContent = 'Show Coming Soon';
+        }
+    }
+
+    function toggleShortsSidebar() {
+        const sidebar = document.getElementById('shorts-sidebar');
+        sidebar.classList.toggle('hidden');
+        const toggleBtn = document.getElementById('shorts-toggle');
+        toggleBtn.textContent = sidebar.classList.contains('hidden') ? 'Show Shorts' : 'Hide Shorts';
+    }
+
+    // Update showPage to handle Shorts - show overlay by default
+    const originalShowPage = showPage;
+    showPage = function(pageId) {
+        originalShowPage(pageId);
+        if (pageId === 'home' && isAccepted()) {
+            const sidebar = document.getElementById('shorts-sidebar');
+            sidebar.classList.remove('hidden');
+            const overlay = document.getElementById('shorts-overlay');
+            overlay.classList.remove('hidden'); // Ensure overlay is visible on home
+            document.getElementById('watch-now-btn').textContent = 'Watch Now';
+            document.getElementById('shorts-toggle').textContent = 'Hide Shorts';
+            stopShortsRotation();
+        } else {
+            stopShortsRotation();
+            document.getElementById('shorts-sidebar').classList.add('hidden');
+        }
+    };
+
+    // Event listeners for new buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('watch-now-btn').addEventListener('click', toggleOverlay);
+        document.getElementById('shorts-toggle').addEventListener('click', toggleShortsSidebar);
+    });
+
+// Background Rotation for FlameFrags and Wemmbu
     let currentBgIndex = 0;
     const bgImages = [
         { player: 'flamefrags', class: 'flamefrags', url: './flamefrags.png' },
