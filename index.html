@@ -171,6 +171,36 @@
         .console-error { color: #ff5555; }
         .console-success { color: #55ff55; }
         .console-info { color: #64b5f6; }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(59, 125, 216, 0.1);
+            border: 1px solid rgba(59, 125, 216, 0.3);
+            border-radius: 8px;
+            color: var(--mc-blue);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .social-link:hover {
+            background: rgba(59, 125, 216, 0.25);
+            border-color: rgba(59, 125, 216, 0.6);
+            transform: translateY(-2px);
+        }
+        .social-link.discord { color: #5865F2; }
+        .social-link.discord:hover { background: rgba(88, 101, 242, 0.15); }
+        .social-link.youtube { color: #FF0000; }
+        .social-link.youtube:hover { background: rgba(255, 0, 0, 0.1); }
     </style>
 </head>
 <body>
@@ -315,6 +345,12 @@
 
 <footer>
     Made by <strong>JacksirIndustries</strong>
+    <div class="social-links">
+        <a href="https://discord.gg/WsQmfZ2sr2" target="_blank" class="social-link discord">💬 Discord</a>
+        <a href="https://www.youtube.com/@Jacksir1" target="_blank" class="social-link youtube">▶️ Jacksir</a>
+        <a href="https://www.youtube.com/channel/UC4Kc-O1OlH8PUDSSbn_M10g" target="_blank" class="social-link youtube">▶️ Freeman</a>
+        <a href="https://www.youtube.com/@WubboxTechnologiesOffical" target="_blank" class="social-link youtube">▶️ TheTickleMonsterYT</a>
+    </div>
 </footer>
 
 <script>
