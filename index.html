@@ -68,6 +68,14 @@
             font-size: 1.05rem;
             margin-top: 12px;
         }
+        @keyframes strokePulse {
+            0%, 50% {
+                text-shadow: 0 0 10px rgba(211, 47, 47, 0.8), 0 0 20px rgba(211, 47, 47, 0.5);
+            }
+            50.01%, 100% {
+                text-shadow: 0 0 10px rgba(156, 39, 176, 0.8), 0 0 20px rgba(156, 39, 176, 0.5);
+            }
+        }
         h1 {
             background: linear-gradient(to right, var(--mc-green), var(--mc-blue), var(--mc-yellow));
             -webkit-background-clip: text;
@@ -75,6 +83,7 @@
             background-clip: text;
             font-size: 3em;
             margin: 0;
+            animation: strokePulse 10s infinite;
         }
         nav { background: #000; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 100; }
         nav a { color: white; text-decoration: none; margin: 0 20px; font-weight: bold; cursor: pointer; transition: color 0.3s, transform 0.3s; }
