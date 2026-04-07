@@ -19,9 +19,9 @@ try {
             googleClientId: "your-google-client-id",
             adminEmail: "your-admin-email@domain.com",
             rcon: {
-                host: "your-minecraft-server-ip",
-                port: 25575,
-                password: "your-rcon-password"
+                host: "76.13.188.178",
+                port: 19132,
+                password: "67263192"
             }
         }
     };
