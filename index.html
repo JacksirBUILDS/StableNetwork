@@ -993,79 +993,105 @@
         handleGoogleCallback();
     }
 
-// YouTube Shorts Rotator
-    const shortsVideos = [
-        'o9RY9KlNCHo',
-        'kU96rfw2_Co',
-        'WR7Va_WO5ew',
-        '5yGgZP9V3rc',
-        'y-y9yO0q1X4',
-        '-PbhxG-WNrU'
-    ];
-    let currentShortIndex = 0;
-    let shortsInterval;
+// YouTube Shorts Rotator - FIXED
+const shortsVideos = [
+    'o9RY9KlNCHo',
+    'kU96rfw2_Co',
+    'WR7Va_WO5ew',
+    '5yGgZP9V3rc',
+    'y-y9yO0q1X4',
+    '-PbhxG-WNrU'
+];
+let currentShortIndex = 0;
+let shortsInterval = null; // Changed from undefined
 
-    function loadShorts() {
-        const iframe = document.getElementById('shorts-iframe');
-        const videoId = shortsVideos[currentShortIndex];
-        iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&modestbranding=1&rel=0&iv_load_policy=3`;
-        currentShortIndex = (currentShortIndex + 1) % shortsVideos.length;
+function loadShorts() {
+    const iframe = document.getElementById('shorts-iframe');
+    if (!iframe) return;
+    
+    const videoId = shortsVideos[currentShortIndex];
+
+    // FIX: Make sure it says ://youtube.com and NOT ://youtube.com
+    iframe.src = `https://www.://youtube.com${videoId}?autoplay=1&mute=1&controls=0`;
+    
+    currentShortIndex = (currentShortIndex + 1) % shortsVideos.length;
+}
+
+function startShortsRotation() {
+    if (shortsInterval) return; // Fix: prevent "Double Timer" bug
+    loadShorts();
+    // Fix: Increased to 20s (5s is too fast for YouTube players to initialize)
+    shortsInterval = setInterval(loadShorts, 20000); 
+}
+
+function stopShortsRotation() {
+    if (shortsInterval) {
+        clearInterval(shortsInterval);
+        shortsInterval = null;
     }
+    const iframe = document.getElementById('shorts-iframe');
+    if (iframe) iframe.src = ''; // Fix: properly clear the iframe
+}
 
-    function startShortsRotation() {
-        loadShorts();
-        shortsInterval = setInterval(loadShorts, 5000);
+function toggleOverlay() {
+    const overlay = document.getElementById('shorts-overlay');
+    const watchBtn = document.getElementById('watch-now-btn');
+    const toggleBtn = document.getElementById('shorts-toggle');
+    
+    if (!overlay) return;
+
+    overlay.classList.toggle('hidden');
+    if (overlay.classList.contains('hidden')) {
+        if (watchBtn) watchBtn.textContent = 'Show Coming Soon';
+        startShortsRotation();
+        if (toggleBtn) toggleBtn.textContent = 'Hide Shorts';
+    } else {
+        if (watchBtn) watchBtn.textContent = 'Watch Now';
+        stopShortsRotation();
+        if (toggleBtn) toggleBtn.textContent = 'Show Coming Soon';
     }
+}
 
-    function stopShortsRotation() {
-        if (shortsInterval) {
-            clearInterval(shortsInterval);
-            shortsInterval = null;
-        }
-        document.getElementById('shorts-iframe').src = '';
+function toggleShortsSidebar() {
+    const sidebar = document.getElementById('shorts-sidebar');
+    if (!sidebar) return;
+    
+    sidebar.classList.toggle('hidden');
+    const toggleBtn = document.getElementById('shorts-toggle');
+    
+    if (sidebar.classList.contains('hidden')) {
+        stopShortsRotation();
+        if (toggleBtn) toggleBtn.textContent = 'Show Shorts';
+    } else {
+        startShortsRotation();
+        if (toggleBtn) toggleBtn.textContent = 'Hide Shorts';
     }
+}
 
-    function toggleOverlay() {
-        const overlay = document.getElementById('shorts-overlay');
-        const watchBtn = document.getElementById('watch-now-btn');
-        const toggleBtn = document.getElementById('shorts-toggle');
-        overlay.classList.toggle('hidden');
-        if (overlay.classList.contains('hidden')) {
-            watchBtn.textContent = 'Show Coming Soon';
-            startShortsRotation();
-            toggleBtn.textContent = 'Hide Shorts';
-        } else {
-            watchBtn.textContent = 'Watch Now';
-            stopShortsRotation();
-            toggleBtn.textContent = 'Show Coming Soon';
-        }
+// Fixed showPage integration
+const originalShowPage = showPage;
+showPage = function(pageId) {
+    originalShowPage(pageId);
+    
+    const sidebar = document.getElementById('shorts-sidebar');
+    const overlay = document.getElementById('shorts-overlay');
+    if (!sidebar) return;
+
+    // Use a safety check for isAccepted if it's defined elsewhere
+    const userAccepted = (typeof isAccepted === 'function') ? isAccepted() : true;
+
+    if (pageId === 'home' && userAccepted) {
+        sidebar.classList.remove('hidden');
+        if (overlay) overlay.classList.remove('hidden'); 
+        
+        document.getElementById('watch-now-btn').textContent = 'Watch Now';
+        document.getElementById('shorts-toggle').textContent = 'Hide Shorts';
+        stopShortsRotation(); // Keep stopped while overlay is visible
+    } else {
+        stopShortsRotation();
+        sidebar.classList.add('hidden');
     }
-
-    function toggleShortsSidebar() {
-        const sidebar = document.getElementById('shorts-sidebar');
-        sidebar.classList.toggle('hidden');
-        const toggleBtn = document.getElementById('shorts-toggle');
-        toggleBtn.textContent = sidebar.classList.contains('hidden') ? 'Show Shorts' : 'Hide Shorts';
-    }
-
-    // Update showPage to handle Shorts - show overlay by default
-    const originalShowPage = showPage;
-    showPage = function(pageId) {
-        originalShowPage(pageId);
-        if (pageId === 'home' && isAccepted()) {
-            const sidebar = document.getElementById('shorts-sidebar');
-            sidebar.classList.remove('hidden');
-            const overlay = document.getElementById('shorts-overlay');
-            overlay.classList.remove('hidden'); // Ensure overlay is visible on home
-            document.getElementById('watch-now-btn').textContent = 'Watch Now';
-            document.getElementById('shorts-toggle').textContent = 'Hide Shorts';
-            stopShortsRotation();
-        } else {
-            stopShortsRotation();
-            document.getElementById('shorts-sidebar').classList.add('hidden');
-        }
-    };
-
+};
     // Event listeners for new buttons
     document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('watch-now-btn').addEventListener('click', toggleOverlay);
